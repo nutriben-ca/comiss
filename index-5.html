@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CoMiSS - Screening APLV - Nutriben</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--nb:#1B4FA8;--nb50:#EFF6FF;--nb100:#DBEAFE;--red:#DC2626;--red50:#FFF5F5;--red100:#FEE2E2;--amber:#F59E0B;--g9:#111827;--g7:#374151;--g6:#4B5563;--g5:#6B7280;--g4:#9CA3AF;--g3:#D1D5DB;--g2:#E5E7EB;--g1:#F3F4F6;--g0:#F9FAFB;--sans:'DM Sans',system-ui,sans-serif;--serif:'DM Serif Display',Georgia,serif;--r:14px;--rs:10px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--nb);min-height:100vh;color:var(--g9);-webkit-font-smoothing:antialiased}
+.screen{display:none}
+.screen.active{display:block}
+.topbar{background:var(--nb);padding:14px 16px 0;position:-webkit-sticky;position:sticky;top:0;z-index:30}
+.topbar-row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;gap:8px}
+.brand-row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:8px;-webkit-flex:1;flex:1;min-width:0}
+.brand-sep{width:1px;height:22px;background:rgba(255,255,255,.22);-webkit-flex-shrink:0;flex-shrink:0}
+.brand-sub{color:rgba(255,255,255,.65);font-size:10px;line-height:1.3;min-width:0}
+.brand-sub strong{display:block;color:#fff;font-weight:600;font-size:11px;white-space:nowrap}
+.score-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 10px;font-size:11px;color:#fff;white-space:nowrap;-webkit-flex-shrink:0;flex-shrink:0}
+.prog-wrap{padding:10px 16px 0}
+.prog-track{height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;background:#fff;width:0%}
+.prog-labels{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;margin-top:5px;padding-bottom:12px;font-size:10px;color:rgba(255,255,255,.4)}
+.topbar-line{height:2px;background:rgba(255,255,255,.2);margin-top:14px}
+.main-wrap{background:var(--g0);border-radius:var(--r) var(--r) 0 0;min-height:100vh;padding:8px 0 130px}
+.dcard{margin:10px 12px 0;background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--g1)}
+.dcard-head{padding:12px 14px 10px;border-bottom:1px solid var(--g1);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:10px}
+.dicon{width:36px;height:36px;border-radius:var(--rs);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:17px;-webkit-flex-shrink:0;flex-shrink:0}
+.ic-b{background:var(--nb50)}.ic-o{background:#FFF7ED}.ic-r{background:var(--red100)}
+.dinfo{-webkit-flex:1;flex:1;min-width:0}
+.dtitle{font-weight:600;font-size:14px;color:var(--g9);line-height:1.2}
+.dnote{font-size:11px;color:var(--g5);margin-top:2px;line-height:1.4}
+.dpts{font-family:var(--serif);font-size:22px;color:var(--nb);-webkit-flex-shrink:0;flex-shrink:0;min-width:30px;text-align:right}
+.dopts{padding:8px 10px 12px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:7px}
+.sec-lbl{font-size:11px;font-weight:600;color:var(--g5);letter-spacing:.5px;text-transform:uppercase;padding:8px 10px 4px}
+.opt{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:10px;padding:13px 12px;border-radius:var(--rs);border:2px solid var(--g2);background:#fff;cursor:pointer;min-height:48px;text-align:left;width:100%;font-family:var(--sans);-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none}
+.opt.sel{border-color:var(--nb);background:var(--nb50)}
+.opt-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--g3);-webkit-flex-shrink:0;flex-shrink:0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.opt.sel .opt-radio{border-color:var(--nb);background:var(--nb)}
+.opt-dot{width:8px;height:8px;border-radius:50%;background:#fff;display:none}
+.opt.sel .opt-dot{display:block}
+.opt-txt{font-size:13px;color:var(--g7);line-height:1.45;-webkit-flex:1;flex:1;text-align:left}
+.opt-pts{font-size:12px;font-weight:500;color:var(--g4);-webkit-flex-shrink:0;flex-shrink:0;min-width:28px;text-align:right}
+.opt.sel .opt-pts{color:var(--nb)}
+.btns{position:fixed;bottom:0;left:0;right:0;background:rgba(249,250,251,.97);border-top:1px solid var(--g2);padding:10px 14px 20px;display:-webkit-flex;display:flex;gap:10px;z-index:20}
+.btn-sec{-webkit-flex:1;flex:1;padding:14px 8px;border-radius:var(--rs);border:1.5px solid var(--g3);background:#fff;font-family:var(--sans);font-size:14px;font-weight:500;color:var(--g7);cursor:pointer;min-height:50px;-webkit-tap-highlight-color:transparent;-webkit-appearance:none}
+.btn-pri{-webkit-flex:2;flex:2;padding:14px 8px;border-radius:var(--rs);border:none;background:var(--nb);color:#fff;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;min-height:50px;-webkit-tap-highlight-color:transparent;-webkit-appearance:none}
+.btn-pri:disabled{background:var(--g3)}
+.intro-wrap{background:var(--g0);border-radius:var(--r) var(--r) 0 0;min-height:100vh;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.intro-body{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;text-align:center;padding:24px 20px 20px}
+.intro-icon{width:68px;height:68px;background:var(--nb50);border:2px solid var(--nb100);border-radius:18px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:30px;margin-bottom:16px}
+.intro-title{font-family:var(--serif);font-size:26px;color:var(--g9);line-height:1.2;margin-bottom:10px}
+.intro-desc{font-size:14px;color:var(--g5);line-height:1.65;max-width:340px}
+.umbral-box{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:12px;background:var(--nb50);border:1.5px solid var(--nb100);border-radius:var(--rs);padding:14px 16px;margin:16px 0;width:100%;max-width:360px;text-align:left}
+.umbral-num{font-family:var(--serif);font-size:32px;color:var(--nb);-webkit-flex-shrink:0;flex-shrink:0;line-height:1}
+.umbral-txt{font-size:13px;color:var(--g7);line-height:1.5}
+.chips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px;-webkit-justify-content:center;justify-content:center;margin:4px 0 16px}
+.chip{background:var(--nb50);border:1px solid var(--nb100);border-radius:999px;padding:6px 13px;font-size:12px;color:var(--nb);font-weight:500}
+.btn-start{width:100%;max-width:360px;padding:16px;border-radius:var(--rs);border:none;background:var(--nb);color:#fff;font-family:var(--sans);font-size:16px;font-weight:600;cursor:pointer;min-height:52px;-webkit-tap-highlight-color:transparent;-webkit-appearance:none}
+.intro-disc{font-size:11px;color:var(--g4);margin-top:14px;line-height:1.6;max-width:320px}
+.rs-wrap{background:var(--g0);border-radius:var(--r) var(--r) 0 0;min-height:100vh;padding:14px 12px 130px}
+.rs-card{border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.rs-hdr{padding:24px 16px 20px;text-align:center}
+.rs-card.low .rs-hdr{background:var(--nb)}
+.rs-card.mid .rs-hdr{background:#92400E}
+.rs-card.high .rs-hdr{background:#7F1D1D}
+.rs-big{font-family:var(--serif);font-size:68px;color:#fff;line-height:1;margin-bottom:4px}
+.rs-of{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:14px}
+.rs-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-size:12px;color:#fff;font-weight:500;max-width:100%}
+.rs-body{background:#fff;padding:16px}
+.rs-title{font-family:var(--serif);font-size:18px;margin-bottom:8px;line-height:1.3}
+.rs-card.low .rs-title{color:var(--nb)}
+.rs-card.mid .rs-title{color:#78350F}
+.rs-card.high .rs-title{color:#7F1D1D}
+.rs-text{font-size:13px;color:var(--g6);line-height:1.65;margin-bottom:16px}
+.bd-lbl{font-size:11px;font-weight:600;color:var(--g4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.bd-row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:9px 0;border-bottom:1px solid var(--g1)}
+.bd-row:last-child{border-bottom:none}
+.bd-name{color:var(--g6);width:95px;-webkit-flex-shrink:0;flex-shrink:0;font-size:12px}
+.bd-bar-wrap{-webkit-flex:1;flex:1;margin:0 8px;height:5px;background:var(--g1);border-radius:3px;overflow:hidden}
+.bd-bar{height:100%;border-radius:3px}
+.rs-card.low .bd-bar{background:var(--nb)}
+.rs-card.mid .bd-bar{background:var(--amber)}
+.rs-card.high .bd-bar{background:var(--red)}
+.bd-val{font-weight:600;color:var(--g9);min-width:28px;text-align:right;font-size:12px}
+.rs-cta{display:-webkit-flex;display:flex;width:100%;padding:15px;border-radius:var(--rs);border:none;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin-top:8px;min-height:50px;-webkit-tap-highlight-color:transparent;-webkit-appearance:none}
+.rs-cta.nb{background:var(--nb);color:#fff}
+.rs-cta.red{background:var(--red);color:#fff}
+.dir-wrap{background:var(--g0);border-radius:var(--r) var(--r) 0 0;min-height:100vh;padding:0 0 130px}
+.alert-box{background:var(--red50);border-bottom:1px solid var(--red100);padding:12px 14px;display:-webkit-flex;display:flex;gap:10px}
+.alert-ico{font-size:20px;-webkit-flex-shrink:0;flex-shrink:0;margin-top:2px}
+.alert-ttl{font-weight:600;font-size:13px;color:var(--red);margin-bottom:3px}
+.alert-body{font-size:12px;color:var(--g6);line-height:1.5}
+.sel-wrap{padding:12px 14px;background:#fff;border-bottom:1px solid var(--g1)}
+.sel-lbl{font-size:11px;font-weight:600;color:var(--g5);letter-spacing:.4px;text-transform:uppercase;margin-bottom:6px}
+.sel-row{display:-webkit-flex;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.sel-row::-webkit-scrollbar{display:none}
+.sel-btn{padding:9px 16px;border-radius:999px;border:1.5px solid var(--g2);background:#fff;font-family:var(--sans);font-size:13px;font-weight:500;color:var(--g6);cursor:pointer;white-space:nowrap;-webkit-flex-shrink:0;flex-shrink:0;min-height:40px;-webkit-tap-highlight-color:transparent;-webkit-appearance:none}
+.sel-btn.on{border-color:var(--nb);background:var(--nb50);color:var(--nb)}
+.dir-list{padding:12px 12px 0}
+.city-lbl{font-size:11px;font-weight:600;color:var(--g4);letter-spacing:.5px;text-transform:uppercase;padding:8px 0 6px;border-bottom:1px solid var(--g1);margin-bottom:8px}
+.doc-card{background:#fff;border-radius:var(--r);border:1px solid var(--g1);margin-bottom:10px;overflow:hidden}
+.doc-head{padding:14px 14px 8px;display:-webkit-flex;display:flex;gap:12px;-webkit-align-items:flex-start;align-items:flex-start}
+.doc-av{width:44px;height:44px;border-radius:var(--rs);background:var(--nb50);border:1px solid var(--nb100);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:22px;-webkit-flex-shrink:0;flex-shrink:0}
+.doc-info{-webkit-flex:1;flex:1;min-width:0}
+.doc-name{font-weight:600;font-size:14px;color:var(--g9);line-height:1.3}
+.doc-hosp{font-size:12px;color:var(--g5);margin-top:3px;line-height:1.4}
+.doc-acts{padding:0 12px 14px;display:-webkit-flex;display:flex;gap:8px;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.act{display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;gap:5px;padding:9px 14px;border-radius:var(--rs);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;min-height:42px;-webkit-tap-highlight-color:transparent}
+.act-tel{background:var(--nb50);color:var(--nb);border:1px solid var(--nb100)}
+.act-wa{background:#E7F7EF;color:#075E54;border:1px solid #B7DFCF}
+.no-results{text-align:center;padding:40px 20px;color:var(--g4);font-size:14px}
+.footer{text-align:center;padding:20px 16px;font-size:11px;color:var(--g4);line-height:1.6}
+.footer-logo{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="s-intro" class="screen active">
+  <div class="topbar" style="padding-bottom:16px">
+    <div class="topbar-row">
+      <svg viewBox="0 0 220 44" height="28"><text x="0" y="36" font-family="'DM Sans',Arial,sans-serif" font-weight="700" font-size="38" fill="white" letter-spacing="-1">Nutriben</text><text x="200" y="14" font-family="sans-serif" font-size="13" fill="rgba(255,255,255,0.75)">R</text></svg>
+    </div>
+    <div class="topbar-line"></div>
+  </div>
+  <div class="intro-wrap">
+    <div class="intro-body">
+      <div class="intro-icon">&#128118;</div>
+      <div class="intro-title">Screening CoMiSS</div>
+      <div class="intro-desc">Herramienta clínica validada para identificar síntomas relacionados con alergia a proteína de leche de vaca (APLV) en lactantes.</div>
+      <div class="umbral-box">
+        <div class="umbral-num">&ge;12</div>
+        <div class="umbral-txt"><strong>Umbral de sospecha positiva.</strong><br>Probable relación con proteína de leche de vaca.</div>
+      </div>
+      <div class="chips">
+        <span class="chip">😢 Llanto</span>
+        <span class="chip">💧 Regurgitación</span>
+        <span class="chip">📊 Heces</span>
+        <span class="chip">🩺 Piel</span>
+        <span class="chip">🫁 Respiratorio</span>
+      </div>
+      <button class="btn-start" id="btnIniciar">Iniciar evaluación →</button>
+      <div class="intro-disc">No se almacenan datos del paciente. La evaluación se reinicia automáticamente.<br>Resultado orientativo — no reemplaza el diagnóstico médico.</div>
+    </div>
+    <div class="footer">
+      <strong style="color:var(--nb)">Especialistas en alimentación infantil</strong><br>
+      Alter Farmacia S.A. · Vandenplas Y et al. CoMiSS 2015–2022
+    </div>
+  </div>
+</div>
+
+<!-- TEST -->
+<div id="s-test" class="screen">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand-row">
+        <svg viewBox="0 0 180 44" height="26"><text x="0" y="36" font-family="'DM Sans',Arial,sans-serif" font-weight="700" font-size="38" fill="white" letter-spacing="-1">Nutriben</text></svg>
+        <div class="brand-sep"></div>
+        <div class="brand-sub">Screening<strong>CoMiSS</strong></div>
+      </div>
+      <div class="score-pill" id="pillScore">0 / 33</div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-track"><div class="prog-fill" id="progBar"></div></div>
+      <div class="prog-labels"><span>0</span><span>Umbral 12</span><span>33</span></div>
+    </div>
+  </div>
+  <div class="main-wrap">
+    <div class="dcard">
+      <div class="dcard-head">
+        <div class="dicon ic-b">&#128546;</div>
+        <div class="dinfo">
+          <div class="dtitle">Llanto / Cólico</div>
+          <div class="dnote">Solo si llora ≥1 semana sin causa obvia · 2 sem a 4 meses</div>
+        </div>
+        <div class="dpts" id="dp-llanto">0</div>
+      </div>
+      <div class="dopts" id="d-llanto"></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-head">
+        <div class="dicon ic-o">&#128167;</div>
+        <div class="dinfo">
+          <div class="dtitle">Regurgitación / Vómito</div>
+          <div class="dnote">Solo si ≥1 semana sin causa infecciosa · 2 sem a 6 meses</div>
+        </div>
+        <div class="dpts" id="dp-regurg">0</div>
+      </div>
+      <div class="dopts" id="d-regurg"></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-head">
+        <div class="dicon ic-b">&#128202;</div>
+        <div class="dinfo">
+          <div class="dtitle">Consistencia de heces</div>
+          <div class="dnote">Escala de Bristol adaptada para lactantes</div>
+        </div>
+        <div class="dpts" id="dp-heces">0</div>
+      </div>
+      <div class="dopts" id="d-heces"></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-head">
+        <div class="dicon ic-r">&#129682;</div>
+        <div class="dinfo">
+          <div class="dtitle">Piel — Eczema / Urticaria</div>
+          <div class="dnote">Dos zonas · máx. 3 pts cada zona · total máx. 6 pts</div>
+        </div>
+        <div class="dpts" id="dp-piel">0</div>
+      </div>
+      <div class="dopts" id="d-piel">
+        <div class="sec-lbl">Zona A · Cabeza, cuello y tronco</div>
+      </div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-head">
+        <div class="dicon ic-o">&#129754;</div>
+        <div class="dinfo">
+          <div class="dtitle">Síntomas respiratorios</div>
+          <div class="dnote">Rinitis, sibilancias, tos crónica · máx. 3 pts</div>
+        </div>
+        <div class="dpts" id="dp-resp">0</div>
+      </div>
+      <div class="dopts" id="d-resp"></div>
+    </div>
+    <div class="footer">
+      Herramienta de orientación clínica · No reemplaza diagnóstico médico<br>
+      Vandenplas Y et al. CoMiSS 2015–2022
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn-sec" id="btnReiniciar">↺ Reiniciar</button>
+    <button class="btn-pri" id="btnResultado" disabled>Ver resultado →</button>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div id="s-resultado" class="screen">
+  <div class="topbar" style="padding-bottom:16px">
+    <div class="topbar-row">
+      <div class="brand-row">
+        <svg viewBox="0 0 180 44" height="26"><text x="0" y="36" font-family="'DM Sans',Arial,sans-serif" font-weight="700" font-size="38" fill="white" letter-spacing="-1">Nutriben</text></svg>
+        <div class="brand-sep"></div>
+        <div class="brand-sub">Resultado<strong>CoMiSS</strong></div>
+      </div>
+    </div>
+    <div class="topbar-line"></div>
+  </div>
+  <div class="rs-wrap">
+    <div class="rs-card" id="rsCard">
+      <div class="rs-hdr">
+        <div class="rs-big" id="rsScore">0</div>
+        <div class="rs-of">de 33 puntos totales</div>
+        <div class="rs-badge" id="rsBadge"></div>
+      </div>
+      <div class="rs-body">
+        <div class="rs-title" id="rsTitle"></div>
+        <div class="rs-text" id="rsText"></div>
+        <div class="bd-lbl">Desglose por dominio</div>
+        <div id="rsBreakdown"></div>
+        <button class="rs-cta nb" id="rsCta" style="display:none">Ver gastropediatras disponibles →</button>
+      </div>
+    </div>
+    <div class="footer">
+      <strong style="color:var(--nb)">Nutribén® · Alter Farmacia S.A.</strong><br>
+      Resultado orientativo. El diagnóstico de APLV requiere confirmación médica.
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn-sec" id="btnEditar">← Editar</button>
+    <button class="btn-pri" id="btnNueva">Nueva evaluación</button>
+  </div>
+</div>
+
+<!-- DIRECTORIO -->
+<div id="s-directorio" class="screen">
+  <div class="topbar" style="padding-bottom:16px">
+    <div class="topbar-row">
+      <div class="brand-row">
+        <svg viewBox="0 0 180 44" height="26"><text x="0" y="36" font-family="'DM Sans',Arial,sans-serif" font-weight="700" font-size="38" fill="white" letter-spacing="-1">Nutriben</text></svg>
+        <div class="brand-sep"></div>
+        <div class="brand-sub">Directorio<strong>Gastropediatras</strong></div>
+      </div>
+    </div>
+    <div class="topbar-line"></div>
+  </div>
+  <div class="dir-wrap">
+    <div class="alert-box">
+      <div class="alert-ico">🚨</div>
+      <div>
+        <div class="alert-ttl">Puntuación CoMiSS ≥ 12 — Derivación recomendada</div>
+        <div class="alert-body">Selecciona el país y ciudad para ver los especialistas disponibles.</div>
+      </div>
+    </div>
+    <div class="sel-wrap">
+      <div class="sel-lbl">País</div>
+      <div class="sel-row" id="paisRow"></div>
+      <div id="ciudadBloque" style="display:none;margin-top:10px">
+        <div class="sel-lbl">Ciudad</div>
+        <div class="sel-row" id="ciudadRow"></div>
+      </div>
+    </div>
+    <div class="dir-list" id="dirList">
+      <div class="no-results">Selecciona un país para ver los especialistas</div>
+    </div>
+    <div class="footer">
+      <strong style="color:var(--nb)">Especialistas en alimentación infantil · Alter Farmacia S.A.</strong><br>
+      Directorio de orientación · Verifique disponibilidad antes de referir.
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn-sec" id="btnVolverResult">← Resultado</button>
+    <button class="btn-pri" id="btnNueva2">Nueva evaluación</button>
+  </div>
+</div>
+
+<script>
+var scores = {llanto:null,regurg:null,heces:null,pielA:null,pielB:null,resp:null};
+var selPais = null;
+var selCiudad = null;
+
+var DOMINIOS = [
+  {key:'llanto',cont:'d-llanto',dp:'dp-llanto',name:'llanto',sec:null,opts:[
+    {t:'Sin llanto inusual',p:0},{t:'Llora menos de 1 hora al d\u00EDa',p:1},
+    {t:'Llora 1 a 2 horas al d\u00EDa',p:2},{t:'Llora 2 a 3 horas al d\u00EDa',p:3},
+    {t:'Llora 3 a 4 horas al d\u00EDa',p:4},{t:'Llora 4 a 5 horas al d\u00EDa',p:5},
+    {t:'Llora m\u00E1s de 5 horas al d\u00EDa',p:6}]},
+  {key:'regurg',cont:'d-regurg',dp:'dp-regurg',name:'regurg',sec:null,opts:[
+    {t:'Sin regurgitaci\u00F3n',p:0},{t:'1 a 3 episodios peque\u00F1os al d\u00EDa',p:1},
+    {t:'4 a 5 episodios peque\u00F1os al d\u00EDa',p:2},
+    {t:'M\u00E1s de 5 episodios de mitad del volumen en \u2265 mitad de tomas',p:3},
+    {t:'Regurgitaciones continuas > 30 min despu\u00E9s de cada toma',p:4},
+    {t:'Regurgitaci\u00F3n de mitad al volumen completo en \u2265 mitad de tomas',p:5},
+    {t:'Regurgitaci\u00F3n de todo el alimento en cada toma',p:6}]},
+  {key:'heces',cont:'d-heces',dp:'dp-heces',name:'heces',sec:null,opts:[
+    {t:'Heces normales \u2014 blandas, sin esfuerzo',p:0},{t:'Heces algo m\u00E1s firmes de lo usual',p:1},
+    {t:'Heces duras, en grumos',p:2},{t:'Heces muy duras tipo pelotitas \u2014 estre\u00F1imiento leve',p:3},
+    {t:'Estre\u00F1imiento moderado \u2014 esfuerzo notable al defecar',p:4},
+    {t:'Estre\u00F1imiento severo \u2014 llanto al defecar',p:5},
+    {t:'Diarrea acuosa frecuente o heces con sangre / moco',p:6}]},
+  {key:'pielA',cont:'d-piel',dp:'dp-piel',name:'pielA',sec:null,opts:[
+    {t:'Sin eczema ni urticaria',p:0},{t:'Piel seca leve, sin lesiones visibles',p:1},
+    {t:'Eczema leve en mejillas o frente',p:2},{t:'Eczema moderado o severo en cabeza o tronco',p:3}]},
+  {key:'pielB',cont:'d-piel',dp:'dp-piel',name:'pielB',sec:'Zona B \u00B7 Brazos, manos, piernas y pies',opts:[
+    {t:'Sin eczema ni urticaria en extremidades',p:0},{t:'Piel seca leve en extremidades',p:1},
+    {t:'Eczema leve en codos o rodillas',p:2},{t:'Eczema moderado o severo en extremidades',p:3}]},
+  {key:'resp',cont:'d-resp',dp:'dp-resp',name:'resp',sec:null,opts:[
+    {t:'Sin s\u00EDntomas respiratorios',p:0},{t:'Rinitis o congesti\u00F3n nasal frecuente sin resfriado',p:1},
+    {t:'Sibilancias o tos cr\u00F3nica sin causa infecciosa',p:2},
+    {t:'Dificultad respiratoria o sibilancias frecuentes',p:3}]}
+];
+
+var MEDICOS = [
+  {pais:'Honduras',ciudad:'Tegucigalpa',nombre:'Dra. Tonantzin Padilla',hospital:'Hospital Infantil Privado',tel:'+504 9557-3237',wa:'50495573237'},
+  {pais:'Honduras',ciudad:'Tegucigalpa',nombre:'Dra. Alejandra Sabillon',hospital:'Honduras Medical Center',tel:'+504 2280-1342',wa:''},
+  {pais:'Honduras',ciudad:'Tegucigalpa',nombre:'Dr. Pablo Caceres',hospital:'Honduras Medical Center',tel:'+504 2280-1342',wa:''},
+  {pais:'Honduras',ciudad:'Tegucigalpa',nombre:'Dra. Osiris Gonzalez',hospital:'Hospital La Policlinica',tel:'+504 9681-0457',wa:'50496810457'},
+  {pais:'Honduras',ciudad:'Tegucigalpa',nombre:'Dra. Karla Sabillon',hospital:'Hospital Infantil Privado',tel:'+504 9700-9267',wa:'50497009267'},
+  {pais:'Honduras',ciudad:'Tegucigalpa',nombre:'Dra. Julia Alberto',hospital:'Clinica Zafiro',tel:'+504 9378-4113',wa:'50493784113'},
+  {pais:'Honduras',ciudad:'Tegucigalpa',nombre:'Dra. Delia Padilla',hospital:'Centro Urologico Hondureno',tel:'+504 2280-5870',wa:''},
+  {pais:'Honduras',ciudad:'San Pedro Sula',nombre:'Dra. Celenia Godoy',hospital:'Hospital Del Valle',tel:'+504 9454-9802',wa:'50494549802'},
+  {pais:'Honduras',ciudad:'San Pedro Sula',nombre:'Dr. Luis Jovel',hospital:'Hospital Del Valle',tel:'+504 2527-8035',wa:''},
+  {pais:'Honduras',ciudad:'San Pedro Sula',nombre:'Dra. Norma Gonzalez',hospital:'CEMESA',tel:'+504 9576-5144',wa:'50495765144'},
+  {pais:'Honduras',ciudad:'San Pedro Sula',nombre:'Dr. Marlon Fernandez',hospital:'CEMESA',tel:'+504 9696-7345',wa:'50496967345'},
+  {pais:'Honduras',ciudad:'Santa Rosa de Copan',nombre:'Dra. Gabriela Duarte',hospital:'Santa Rosa de Copan',tel:'+504 9502-5056',wa:'50495025056'},
+  {pais:'El Salvador',ciudad:'San Salvador',nombre:'Dr. Roberto Arturo Zablah',hospital:'Clinica Multipediatrica',tel:'+503 7465-9024',wa:'50374659024'},
+  {pais:'El Salvador',ciudad:'San Salvador',nombre:'Dr. Angel Gustavo Garcia Ticas',hospital:'Gastroclinica',tel:'+503 2132-3700',wa:''},
+  {pais:'El Salvador',ciudad:'San Salvador',nombre:'Dra. Ivonne Merlos Fernandez',hospital:'Hospital Centro Pediatrico',tel:'+503 6051-4650',wa:'50360514650'},
+  {pais:'El Salvador',ciudad:'San Miguel',nombre:'Dra. Ligia Portillo',hospital:'Edificio Medico La Paz',tel:'+503 7250-8739',wa:'50372508739'}
+];
+
+function mostrar(id) {
+  var ids = ['s-intro','s-test','s-resultado','s-directorio'];
+  var el;
+  for (var i = 0; i < ids.length; i++) {
+    el = document.getElementById(ids[i]);
+    if (el) {
+      el.className = ids[i] === id ? 'screen active' : 'screen';
+    }
+  }
+  try { window.scrollTo(0, 0); } catch(e) {}
+}
+
+function getTotal() {
+  var keys = ['llanto','regurg','heces','pielA','pielB','resp'];
+  var t = 0;
+  for (var i = 0; i < keys.length; i++) {
+    if (scores[keys[i]] !== null) { t += scores[keys[i]]; }
+  }
+  return t;
+}
+
+function todoRespondido() {
+  var keys = ['llanto','regurg','heces','pielA','pielB','resp'];
+  for (var i = 0; i < keys.length; i++) {
+    if (scores[keys[i]] === null) { return false; }
+  }
+  return true;
+}
+
+function actualizarLive() {
+  var t = getTotal();
+  var pill = document.getElementById('pillScore');
+  if (pill) { pill.textContent = t + ' / 33'; }
+  var bar = document.getElementById('progBar');
+  if (bar) {
+    bar.style.width = Math.min((t / 33) * 100, 100) + '%';
+    bar.style.background = t >= 12 ? '#FCA5A5' : t >= 8 ? '#FCD34D' : '#fff';
+  }
+  var dpL = document.getElementById('dp-llanto');
+  var dpR = document.getElementById('dp-regurg');
+  var dpH = document.getElementById('dp-heces');
+  var dpP = document.getElementById('dp-piel');
+  var dpS = document.getElementById('dp-resp');
+  if (dpL) { dpL.textContent = scores.llanto !== null ? scores.llanto : 0; }
+  if (dpR) { dpR.textContent = scores.regurg !== null ? scores.regurg : 0; }
+  if (dpH) { dpH.textContent = scores.heces !== null ? scores.heces : 0; }
+  if (dpP) { dpP.textContent = (scores.pielA !== null ? scores.pielA : 0) + (scores.pielB !== null ? scores.pielB : 0); }
+  if (dpS) { dpS.textContent = scores.resp !== null ? scores.resp : 0; }
+  var btnR = document.getElementById('btnResultado');
+  if (btnR) { btnR.disabled = !todoRespondido(); }
+}
+
+function seleccionar(key, val, btnEl, contId) {
+  scores[key] = val;
+  var cont = document.getElementById(contId);
+  if (!cont) { return; }
+  var btns = cont.getElementsByTagName('button');
+  for (var i = 0; i < btns.length; i++) {
+    if (btns[i].getAttribute('data-key') === key) {
+      btns[i].className = 'opt';
+    }
+  }
+  btnEl.className = 'opt sel';
+  actualizarLive();
+}
+
+function buildOpts() {
+  var di, oi, dom, cont, sl, btn, radio, dot, txt, pts;
+  for (di = 0; di < DOMINIOS.length; di++) {
+    dom = DOMINIOS[di];
+    cont = document.getElementById(dom.cont);
+    if (!cont) { continue; }
+    if (dom.sec) {
+      sl = document.createElement('div');
+      sl.className = 'sec-lbl';
+      sl.textContent = dom.sec;
+      cont.appendChild(sl);
+    }
+    for (oi = 0; oi < dom.opts.length; oi++) {
+      (function(domKey, optVal, optTxt, contId) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt';
+        b.setAttribute('data-key', domKey);
+
+        var r = document.createElement('div');
+        r.className = 'opt-radio';
+        var d = document.createElement('div');
+        d.className = 'opt-dot';
+        r.appendChild(d);
+
+        var tx = document.createElement('span');
+        tx.className = 'opt-txt';
+        tx.textContent = optTxt;
+
+        var pt = document.createElement('span');
+        pt.className = 'opt-pts';
+        pt.textContent = optVal + ' pt' + (optVal !== 1 ? 's' : '');
+
+        b.appendChild(r);
+        b.appendChild(tx);
+        b.appendChild(pt);
+
+        b.onclick = function() { seleccionar(domKey, optVal, b, contId); };
+
+        document.getElementById(contId).appendChild(b);
+      })(dom.key, dom.opts[oi].p, dom.opts[oi].t, dom.cont);
+    }
+  }
+}
+
+function calcularResultado() {
+  var t = getTotal();
+  var card = document.getElementById('rsCard');
+  var badge = document.getElementById('rsBadge');
+  var title = document.getElementById('rsTitle');
+  var text = document.getElementById('rsText');
+  var cta = document.getElementById('rsCta');
+  if (!card) { return; }
+  document.getElementById('rsScore').textContent = t;
+  card.className = 'rs-card';
+  cta.style.display = 'none';
+
+  if (t >= 12) {
+    card.className = 'rs-card high';
+    badge.textContent = '\u26A0\uFE0F Puntuaci\u00F3n positiva \u2014 \u226512 puntos';
+    title.textContent = 'Probable relaci\u00F3n con prote\u00EDna de leche de vaca';
+    text.textContent = 'Una puntuaci\u00F3n \u226512 indica que los s\u00EDntomas del lactante probablemente est\u00E1n relacionados con APLV. Se recomienda iniciar dieta de eliminaci\u00F3n de PLV y referir al especialista para confirmaci\u00F3n diagn\u00F3stica.';
+    cta.className = 'rs-cta red';
+    cta.style.display = '-webkit-flex';
+    cta.style.display = 'flex';
+  } else if (t >= 8) {
+    card.className = 'rs-card mid';
+    badge.textContent = '\uD83D\uDFE1 Zona de precauci\u00F3n \u2014 8 a 11 puntos';
+    title.textContent = 'S\u00EDntomas en zona de vigilancia';
+    text.textContent = 'La puntuaci\u00F3n est\u00E1 en zona intermedia. Monitoreo estrecho y evaluaci\u00F3n cl\u00EDnica si los s\u00EDntomas persisten. Considerar dieta de eliminaci\u00F3n diagn\u00F3stica.';
+    cta.className = 'rs-cta nb';
+    cta.style.display = '-webkit-flex';
+    cta.style.display = 'flex';
+  } else {
+    card.className = 'rs-card low';
+    badge.textContent = '\uD83D\uDFE2 Baja sospecha de APLV \u2014 menos de 8 puntos';
+    title.textContent = 'S\u00EDntomas probablemente no relacionados con leche de vaca';
+    text.textContent = 'La puntuaci\u00F3n es baja. Si los s\u00EDntomas persisten o aparecen nuevos signos, se recomienda reevaluar. Sensibilidad CoMiSS: 76% con corte \u226512.';
+  }
+
+  var bd = document.getElementById('rsBreakdown');
+  bd.innerHTML = '';
+  var items = [
+    {name:'Llanto', val: scores.llanto !== null ? scores.llanto : 0, max:6},
+    {name:'Regurgitaci\u00F3n', val: scores.regurg !== null ? scores.regurg : 0, max:6},
+    {name:'Heces', val: scores.heces !== null ? scores.heces : 0, max:6},
+    {name:'Piel', val: (scores.pielA !== null ? scores.pielA : 0) + (scores.pielB !== null ? scores.pielB : 0), max:6},
+    {name:'Respiratorio', val: scores.resp !== null ? scores.resp : 0, max:3}
+  ];
+  for (var i = 0; i < items.length; i++) {
+    var pct = items[i].max > 0 ? (items[i].val / items[i].max) * 100 : 0;
+    var row = document.createElement('div'); row.className = 'bd-row';
+    var nm = document.createElement('div'); nm.className = 'bd-name'; nm.textContent = items[i].name;
+    var bw = document.createElement('div'); bw.className = 'bd-bar-wrap';
+    var bf = document.createElement('div'); bf.className = 'bd-bar'; bf.style.width = pct + '%';
+    bw.appendChild(bf);
+    var bv = document.createElement('div'); bv.className = 'bd-val'; bv.textContent = items[i].val + '/' + items[i].max;
+    row.appendChild(nm); row.appendChild(bw); row.appendChild(bv);
+    bd.appendChild(row);
+  }
+}
+
+function reiniciar() {
+  var keys = ['llanto','regurg','heces','pielA','pielB','resp'];
+  for (var i = 0; i < keys.length; i++) { scores[keys[i]] = null; }
+  var btns = document.querySelectorAll('.opt');
+  for (var j = 0; j < btns.length; j++) { btns[j].className = 'opt'; }
+  selPais = null; selCiudad = null;
+  actualizarLive();
+  mostrar('s-intro');
+}
+
+function getPaises() {
+  var p = [], found, i, j;
+  for (i = 0; i < MEDICOS.length; i++) {
+    found = false;
+    for (j = 0; j < p.length; j++) { if (p[j] === MEDICOS[i].pais) { found = true; break; } }
+    if (!found) { p.push(MEDICOS[i].pais); }
+  }
+  return p;
+}
+
+function getCiudades(pais) {
+  var c = [], found, i, j;
+  for (i = 0; i < MEDICOS.length; i++) {
+    if (MEDICOS[i].pais !== pais) { continue; }
+    found = false;
+    for (j = 0; j < c.length; j++) { if (c[j] === MEDICOS[i].ciudad) { found = true; break; } }
+    if (!found) { c.push(MEDICOS[i].ciudad); }
+  }
+  return c;
+}
+
+function cargarPaisRow() {
+  var row = document.getElementById('paisRow');
+  if (!row) { return; }
+  row.innerHTML = '';
+  var paises = getPaises();
+  for (var i = 0; i < paises.length; i++) {
+    (function(p) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sel-btn' + (selPais === p ? ' on' : '');
+      btn.textContent = (p === 'Honduras' ? '\uD83C\uDDED\uD83C\uDDF3 ' : '\uD83C\uDDF8\uD83C\uDDFB ') + p;
+      btn.onclick = function() { elegirPais(p); };
+      row.appendChild(btn);
+    })(paises[i]);
+  }
+}
+
+function elegirPais(p) {
+  selPais = p;
+  selCiudad = null;
+  cargarPaisRow();
+  document.getElementById('ciudadBloque').style.display = 'block';
+  cargarCiudadRow();
+  renderMedicos();
+}
+
+function cargarCiudadRow() {
+  var row = document.getElementById('ciudadRow');
+  if (!row) { return; }
+  row.innerHTML = '';
+  var btn0 = document.createElement('button');
+  btn0.type = 'button';
+  btn0.className = 'sel-btn' + (selCiudad === null ? ' on' : '');
+  btn0.textContent = '\uD83C\uDF0E Todas';
+  btn0.onclick = function() { elegirCiudad(null); };
+  row.appendChild(btn0);
+  var ciudades = getCiudades(selPais);
+  for (var i = 0; i < ciudades.length; i++) {
+    (function(c) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sel-btn' + (selCiudad === c ? ' on' : '');
+      btn.textContent = c;
+      btn.onclick = function() { elegirCiudad(c); };
+      row.appendChild(btn);
+    })(ciudades[i]);
+  }
+}
+
+function elegirCiudad(c) {
+  selCiudad = c;
+  cargarCiudadRow();
+  renderMedicos();
+}
+
+function renderMedicos() {
+  var list = document.getElementById('dirList');
+  if (!list) { return; }
+  list.innerHTML = '';
+  if (!selPais) {
+    var msg = document.createElement('div');
+    msg.className = 'no-results';
+    msg.textContent = 'Selecciona un pa\u00EDs para ver los especialistas';
+    list.appendChild(msg);
+    return;
+  }
+  var filtered = [], i, m;
+  for (i = 0; i < MEDICOS.length; i++) {
+    m = MEDICOS[i];
+    if (m.pais !== selPais) { continue; }
+    if (selCiudad && m.ciudad !== selCiudad) { continue; }
+    filtered.push(m);
+  }
+  if (!filtered.length) {
+    var nm = document.createElement('div'); nm.className = 'no-results';
+    nm.textContent = 'No hay especialistas registrados para esta selecci\u00F3n.';
+    list.appendChild(nm); return;
+  }
+  var ciudades = [], found, j;
+  for (i = 0; i < filtered.length; i++) {
+    found = false;
+    for (j = 0; j < ciudades.length; j++) { if (ciudades[j] === filtered[i].ciudad) { found = true; break; } }
+    if (!found) { ciudades.push(filtered[i].ciudad); }
+  }
+  for (j = 0; j < ciudades.length; j++) {
+    var city = ciudades[j];
+    var lbl = document.createElement('div'); lbl.className = 'city-lbl';
+    lbl.textContent = '\uD83D\uDCCD ' + city;
+    if (j > 0) { lbl.style.marginTop = '16px'; }
+    list.appendChild(lbl);
+    for (i = 0; i < filtered.length; i++) {
+      m = filtered[i];
+      if (m.ciudad !== city) { continue; }
+      var card = document.createElement('div'); card.className = 'doc-card';
+      var head = document.createElement('div'); head.className = 'doc-head';
+      var av = document.createElement('div'); av.className = 'doc-av';
+      av.textContent = m.nombre.indexOf('Dra') === 0 ? '\uD83D\uDC69\u200D\u2695\uFE0F' : '\uD83D\uDC68\u200D\u2695\uFE0F';
+      var info = document.createElement('div'); info.className = 'doc-info';
+      var dn = document.createElement('div'); dn.className = 'doc-name'; dn.textContent = m.nombre;
+      var dh = document.createElement('div'); dh.className = 'doc-hosp'; dh.textContent = m.hospital;
+      info.appendChild(dn); info.appendChild(dh);
+      head.appendChild(av); head.appendChild(info);
+      var acts = document.createElement('div'); acts.className = 'doc-acts';
+      var telRaw = m.tel.replace(/[\s-]/g, '');
+      var atel = document.createElement('a'); atel.className = 'act act-tel';
+      atel.href = 'tel:' + telRaw; atel.textContent = '\uD83D\uDCDE ' + m.tel;
+      acts.appendChild(atel);
+      if (m.wa) {
+        var awa = document.createElement('a'); awa.className = 'act act-wa';
+        awa.href = 'https://wa.me/' + m.wa; awa.target = '_blank';
+        awa.textContent = '\uD83D\uDCAC WhatsApp';
+        acts.appendChild(awa);
+      }
+      card.appendChild(head); card.appendChild(acts);
+      list.appendChild(card);
+    }
+  }
+}
+
+// WIRING — todos los onclick en JS para evitar problemas Safari
+document.getElementById('btnIniciar').onclick = function() { mostrar('s-test'); };
+document.getElementById('btnReiniciar').onclick = function() { reiniciar(); };
+document.getElementById('btnResultado').onclick = function() { calcularResultado(); mostrar('s-resultado'); };
+document.getElementById('btnEditar').onclick = function() { mostrar('s-test'); };
+document.getElementById('btnNueva').onclick = function() { reiniciar(); };
+document.getElementById('btnNueva2').onclick = function() { reiniciar(); };
+document.getElementById('btnVolverResult').onclick = function() { mostrar('s-resultado'); };
+document.getElementById('rsCta').onclick = function() { cargarPaisRow(); mostrar('s-directorio'); };
+
+buildOpts();
+</script>
+</body>
+</html>
